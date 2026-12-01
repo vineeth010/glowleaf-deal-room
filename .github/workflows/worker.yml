@@ -1,0 +1,15 @@
+# Runs one worker pass on the live app every 5 minutes: reads new Gmail replies, sends due reminders,
+# closes invitations at the cutoff and sends the summary. (Vercel Hobby cron only allows once a day.)
+# A worker pass is idempotent, so calling it extra times is harmless.
+name: worker
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Worker pass
+        run: curl -fsS --max-time 90 https://glowleaf-deal-room.vercel.app/api/cron
