@@ -1,0 +1,10 @@
+node_modules/
+data/
+.env
+.taste-skill/
+.claude/settings.local.json
+.vercel/
+*.db
+*.db-shm
+*.db-wal
+demo/

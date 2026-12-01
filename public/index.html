@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en" data-radius="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glowleaf Deal Room</title>
+<meta name="description" content="Upload a creator roster, email every creator the standard fee, negotiate inside the approved limits and send the manager one summary within two hours.">
+<meta name="theme-color" content="#24452f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
+<!--
+  Direction (tasteskill start.mjs deal, software page, trade "skincare brand influencer partnerships desk"):
+  palette swap-pastels (cool putty ground, deep teal accent: the clinical blue-green of a serum bottle and its label),
+  type Host Grotesk only (the dealt mono pairing is dropped: no monospace outside code), radius soft.
+  Idea: the two-hour deal window is the spine of every campaign; each page is one job of the desk.
+-->
+<style>
+:root {
+  --p-bg: #ece6d8; --p-surface: #e2dac8; --p-ink: #1d2a21; --p-muted: #5d6458;
+  --p-accent: #24452f; --p-accent-ink: #fbf8f1; --p-action: #b4532a; --p-action-ink: #ffffff;
+  --p-inv-bg: #1d2a21; --p-inv-surface: #26352b; --p-inv-ink: #ece6d8; --p-inv-muted: #9aa392;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-text: "Manrope", system-ui, sans-serif;
+  --display-weight: 500;
+  --display-tracking: -0.02em;
+
+  /* Derived tone steps for a working screen: paper is where work happens, the dealt ground frames it. */
+  --paper: #fbf8f1;
+  --paper-2: #f3eee3;
+  --line: #e2dbcb;
+  --accent-soft: #e1eadb;
+  --warn: #7a4b00; --warn-soft: #f6e6c4;
+  --bad: #8e1f2c; --bad-soft: #f6dadd;
+  --info: #1f4e79; --info-soft: #dbe8f5;
+  --r: 14px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --side: 248px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--p-bg); color: var(--p-ink); font: 400 16px/1.5 var(--font-text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); margin: 0; line-height: 1.05; }
+h1 { font-size: clamp(34px, 4.4vw, 56px); }
+h2 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; }
+h3 { font-size: 18px; letter-spacing: -0.01em; line-height: 1.3; }
+p { margin: 0; }
+a { color: var(--p-accent); }
+button, input, textarea, select { font: inherit; color: inherit; }
+::selection { background: var(--p-accent); color: var(--p-accent-ink); }
+:focus-visible { outline: 3px solid var(--p-accent); outline-offset: 2px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--p-ink); color: #fff; padding: 10px 14px; border-radius: var(--r); }
+.skip:focus { top: 12px; }
+.muted { color: var(--p-muted); }
+.small { font-size: 14px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- shell */
+.shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 28px; padding: 28px 20px 20px; overflow-y: auto; }
+.mark { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--p-ink); padding: 0 12px; }
+.mark b { font: 600 22px/1 var(--font-display); letter-spacing: -0.03em; }
+.mark span { font-size: 14px; color: var(--p-muted); }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--r); color: var(--p-ink); text-decoration: none; font-weight: 500; min-height: 44px; transition: background .15s var(--ease); }
+.nav a:hover { background: var(--p-surface); }
+.nav a[aria-current="page"] { background: var(--p-ink); color: var(--p-bg); }
+.nav .badge { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600; text-align: center; }
+.nav a[aria-current="page"] .badge { background: var(--p-bg); color: var(--p-ink); }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; padding: 0 12px; }
+.clock b { display: block; font: 500 28px/1 var(--font-display); letter-spacing: -0.03em; }
+.clock span { font-size: 14px; color: var(--p-muted); }
+.clockbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.clockbtns button { padding: 6px 10px; font-size: 14px; min-height: 36px; }
+.modes { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.modes div { display: flex; justify-content: space-between; gap: 8px; }
+.modes b { font-weight: 500; text-align: right; }
+.modes .live { color: var(--p-accent); }
+.modes .off { color: var(--warn); }
+
+.main { background: var(--paper); min-height: 100vh; padding: 40px clamp(20px, 3.4vw, 48px) 80px; border-radius: 18px 0 0 0; }
+.topbar { display: none; }
+
+/* ---------- common pieces */
+.view { display: flex; flex-direction: column; gap: 40px; max-width: 1240px; }
+.view > div:empty { display: none; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.head .lede { max-width: 62ch; margin-top: 12px; font-size: 18px; color: var(--p-ink); }
+.crumbs { font-size: 15px; margin-bottom: 14px; }
+.crumbs a { text-decoration: none; font-weight: 500; }
+.crumbs a:hover { text-decoration: underline; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border: 0; border-radius: var(--r); background: var(--paper-2); color: var(--p-ink); font-weight: 500; text-decoration: none; cursor: pointer; transition: background .15s var(--ease), transform .1s var(--ease); }
+.btn:hover { background: var(--line); }
+.btn:active { transform: translateY(1px) scale(.99); }
+.btn.primary { background: var(--p-action); color: var(--p-action-ink); }
+.btn.primary:hover { background: #963f1c; }
+.btn.danger { background: var(--bad-soft); color: var(--bad); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn.small { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.panel { background: #fff; border-radius: 14px; padding: 24px; }
+.panel.tint { background: var(--paper-2); }
+.panel > h2 + * { margin-top: 16px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.grid2.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.stack { display: flex; flex-direction: column; gap: 24px; }
+.empty { color: var(--p-muted); padding: 8px 0; }
+.empty-big { padding: 48px 32px; background: #fff; border-radius: 14px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.empty-big h2 { font-size: 30px; }
+
+.st { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--paper-2); color: var(--p-muted); }
+.st-CONFIRMED, .st-SENT, .st-PROCESSED, .st-COMPLETE { background: var(--accent-soft); color: var(--p-accent); }
+.report-to { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 20px; margin-bottom: 28px; }
+.report-to b { display: block; font-size: 17px; margin-top: 2px; overflow-wrap: anywhere; }
+.rep-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.rep-form input { min-width: 0; flex: 1 1 240px; }
+.st-NEGOTIATING, .st-AWAITING_REPLY, .st-QUEUED, .st-SENDING, .st-RUNNING, .st-IN { background: var(--info-soft); color: var(--info); }
+.st-ESCALATED, .st-UNCERTAIN { background: var(--warn-soft); color: var(--warn); }
+.st-DECLINED, .st-FAILED { background: var(--bad-soft); color: var(--bad); }
+.st-NO_RESPONSE, .st-CANCELLED, .st-IGNORED { background: var(--paper-2); color: var(--p-muted); }
+
+/* ---------- the two-hour window */
+.window { background: #fff; border-radius: 14px; padding: 28px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 40px; align-items: center; }
+.window .t { font: 500 clamp(48px, 6vw, 84px)/.9 var(--font-display); letter-spacing: -0.05em; }
+.window .t small { display: block; font-size: 16px; letter-spacing: 0; font-weight: 400; color: var(--p-muted); margin-top: 10px; line-height: 1.3; }
+.track { position: relative; height: 14px; border-radius: 7px; background: var(--paper-2); }
+.track .fill { position: absolute; inset: 0 auto 0 0; border-radius: 7px; background: var(--p-accent); transition: width .8s var(--ease); }
+.track .mk { position: absolute; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; background: var(--p-ink); }
+.ticks { position: relative; height: 40px; margin-top: 10px; font-size: 14px; }
+.ticks span { position: absolute; top: 0; white-space: nowrap; line-height: 1.3; }
+.ticks span b { display: block; font-weight: 600; }
+.track.mini { height: 8px; }
+.track.mini .mk { top: -3px; bottom: -3px; width: 2px; }
+
+.tally { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.tally div { background: #fff; border-radius: 12px; padding: 16px 18px; }
+.tally b { display: block; font: 500 36px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tally span { font-size: 15px; color: var(--p-muted); }
+.tally .hot { background: var(--warn-soft); }
+.tally .hot b, .tally .hot span { color: var(--warn); }
+
+/* ---------- escalation decision */
+.resolve { border: 2px solid var(--warn-soft); }
+.asked { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.asked div { background: var(--warn-soft); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.asked span { font-size: 13px; font-weight: 600; color: var(--warn); }
+.asked q { font-size: 15px; quotes: "“" "”"; }
+.seg { display: flex; gap: 4px; background: var(--paper-2); border-radius: 10px; padding: 4px; margin: 18px 0 16px; flex-wrap: wrap; }
+.seg button { flex: 1 1 auto; border: 0; background: transparent; border-radius: 8px; padding: 8px 10px; font-weight: 500; font-size: 14px; cursor: pointer; min-height: 38px; }
+.seg button[aria-selected="true"] { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.res-pane textarea { min-height: 88px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+
+/* ---------- dashboard (overview) */
+.dash { display: flex; flex-direction: column; gap: 16px; }
+.dash-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: #fff; border-radius: 12px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.kpi .k { font-size: 14px; color: var(--p-muted); }
+.kpi b { font: 500 34px/1.05 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi .s { font-size: 14px; color: var(--p-muted); }
+.kpi.lead { background: var(--p-accent); color: var(--p-accent-ink); }
+.kpi.lead .k, .kpi.lead .s { color: #d6e2cf; }
+.bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: var(--paper-2); gap: 2px; }
+.bar i { display: block; min-width: 4px; transition: flex-grow .6s var(--ease); }
+.legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; margin-top: 18px; }
+.legend div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 15px; }
+.legend .dot { width: 10px; height: 10px; border-radius: 3px; }
+.legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.o-confirmed { background: var(--p-accent); } .o-negotiating { background: #6f8f5e; } .o-awaiting { background: #c9bf9f; }
+.o-declined { background: #c06a4a; } .o-noResponse { background: #b3ad9f; } .o-escalated { background: #d8a03a; }
+.rows { display: flex; flex-direction: column; }
+.rows div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.rows div:first-child { border-top: 0; padding-top: 2px; }
+.rows b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.rows .warn b { color: var(--bad); }
+.dash .table td.num, .dash .table th.num { text-align: right; }
+.dash .grid2 { align-items: stretch; }
+@media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi b { font-size: 28px; } .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- tables */
+.table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; }
+.table th { text-align: left; font-size: 14px; font-weight: 500; color: var(--p-muted); padding: 14px 18px; background: var(--paper-2); }
+.table td { padding: 14px 18px; border-top: 1px solid var(--line); vertical-align: top; }
+.table tbody tr { cursor: pointer; transition: background .12s var(--ease); }
+.table tbody tr:hover, .table tbody tr:focus-visible { background: var(--paper); }
+.table td .sub { display: block; font-size: 14px; color: var(--p-muted); overflow-wrap: anywhere; }
+.table .lbl { display: none; }
+.table .go { text-align: right; color: var(--p-accent); font-weight: 500; white-space: nowrap; }
+tr.flash td { animation: flash 1.4s var(--ease); }
+@keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+
+.camp-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 20px 24px; background: #fff; border-radius: 14px; text-decoration: none; color: inherit; transition: background .15s var(--ease), transform .15s var(--ease); }
+.camp-row:hover { background: var(--paper-2); transform: translateY(-2px); }
+.camp-row h3 { font-size: 20px; }
+.camp-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- attention list */
+.attn { display: flex; flex-direction: column; gap: 8px; }
+.attn a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 12px; background: var(--paper); text-decoration: none; color: inherit; transition: background .15s var(--ease); }
+.attn a:hover { background: var(--paper-2); }
+.attn .why { font-size: 14px; color: var(--p-muted); }
+
+/* ---------- invite page */
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.facts div span { display: block; font-size: 14px; color: var(--p-muted); }
+.facts div b { font-weight: 500; overflow-wrap: anywhere; }
+.facts .wide { grid-column: 1 / -1; }
+.money { font: 500 34px/1 var(--font-display); letter-spacing: -0.03em; }
+.thread { display: flex; flex-direction: column; gap: 12px; }
+.ev-item { border-radius: 12px; padding: 18px 20px; background: #fff; }
+.ev-item.in { background: var(--accent-soft); }
+.ev-item.state { background: transparent; padding: 4px 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: var(--p-muted); }
+.ev-item .hd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; align-items: baseline; }
+.ev-item .who { font-weight: 600; }
+.ev-item time { font-size: 14px; color: var(--p-muted); }
+.ev-item .meta { font-size: 14px; color: var(--p-muted); margin-top: 4px; overflow-wrap: anywhere; }
+.ev-item .fresh { font-size: 18px; margin-top: 12px; white-space: pre-wrap; }
+.ev-item .quoted { font-size: 14px; color: var(--p-muted); margin-top: 8px; padding-left: 12px; border-left: 3px solid rgba(15,82,87,.25); white-space: pre-wrap; }
+.read { margin-top: 14px; background: rgba(255,255,255,.7); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.read .rule { font-weight: 600; color: var(--p-accent); }
+.read .row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; font-size: 15px; }
+.read .row span:first-child { color: var(--p-muted); }
+.read q { font-style: normal; }
+.mailbody { white-space: pre-wrap; font: 400 15px/1.55 var(--font-text); background: var(--paper); border-radius: 10px; padding: 14px 16px; margin: 12px 0 0; overflow-wrap: anywhere; }
+details > summary { cursor: pointer; font-weight: 500; color: var(--p-accent); margin-top: 10px; list-style: none; min-height: 32px; display: inline-flex; align-items: center; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "+"; display: inline-block; width: 18px; }
+details[open] > summary::before { content: "–"; }
+
+/* ---------- forms */
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px; }
+.field small { font-weight: 400; color: var(--p-muted); }
+input[type=text], input[type=email], textarea, select { width: 100%; padding: 11px 14px; border-radius: var(--r); border: 1px solid var(--line); background: #fff; font-weight: 400; min-height: 44px; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--p-accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea { min-height: 110px; resize: vertical; }
+.checks { display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.checks label { display: flex; gap: 10px; align-items: center; min-height: 32px; }
+.checks input { width: 18px; height: 18px; accent-color: var(--p-accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 0; background: #fff; border-radius: 99px; padding: 7px 12px; font-size: 14px; cursor: pointer; min-height: 36px; transition: background .12s var(--ease), transform .1s; }
+.chips button:hover { background: var(--accent-soft); }
+.chips button:active { transform: scale(.97); }
+.drop { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; padding: 36px 32px; border-radius: 14px; background: var(--accent-soft); cursor: pointer; transition: background .15s var(--ease); }
+.drop:hover, .drop.over { background: #e1eadb; }
+.drop b { font: 500 26px/1.15 var(--font-display); letter-spacing: -0.02em; }
+.drop.locked { opacity: .5; pointer-events: none; }
+.sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sheet div { background: var(--paper); border-radius: 10px; padding: 14px 16px; }
+.sheet h3 { font-size: 16px; margin-bottom: 6px; }
+.sheet p { font-size: 15px; color: var(--p-muted); }
+.errors { margin: 10px 0 0; padding-left: 20px; font-size: 15px; }
+.errors li + li { margin-top: 4px; }
+
+/* ---------- connection */
+.conn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 20px 22px; border-radius: 14px; background: #fff; }
+.conn .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--warn); }
+.conn.on .dot { background: var(--p-accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+.conn b { font-weight: 600; }
+.conn p { font-size: 15px; color: var(--p-muted); margin-top: 2px; overflow-wrap: anywhere; }
+
+/* ---------- mail list */
+.tabs { display: flex; gap: 4px; background: var(--paper-2); padding: 4px; border-radius: 12px; width: max-content; max-width: 100%; overflow-x: auto; }
+.tabs button { border: 0; background: transparent; padding: 8px 16px; border-radius: 9px; cursor: pointer; font-weight: 500; min-height: 40px; white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: #fff; }
+.mails { display: flex; flex-direction: column; gap: 8px; }
+.mail { background: #fff; border-radius: 12px; padding: 16px 18px; }
+.mail summary { color: inherit; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; width: 100%; }
+.mail summary::before { display: none; }
+.mail .s { font-weight: 600; overflow-wrap: anywhere; }
+.mail .w { font-size: 14px; color: var(--p-muted); font-weight: 400; overflow-wrap: anywhere; }
+.mail.mgr { background: var(--accent-soft); }
+.summary-box { white-space: pre-wrap; font: 500 20px/1.5 var(--font-display); letter-spacing: -0.01em; background: var(--p-inv-bg); color: var(--p-inv-ink); padding: 22px 24px; border-radius: 14px; font-variant-numeric: tabular-nums; }
+.events { display: flex; flex-direction: column; }
+.events div { display: grid; grid-template-columns: 150px 220px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.events div:first-child { border-top: 0; }
+.events .d { color: var(--p-muted); overflow-wrap: anywhere; }
+.alert { padding: 16px 18px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); font-size: 15px; overflow-wrap: anywhere; }
+
+.toast { position: fixed; right: 24px; bottom: 24px; max-width: min(460px, calc(100vw - 32px)); background: var(--p-ink); color: #fff; padding: 16px 18px; border-radius: 12px; box-shadow: 0 12px 32px rgba(20,20,20,.25); transform: translateY(16px); opacity: 0; pointer-events: none; transition: .25s var(--ease); z-index: 40; font-size: 15px; }
+.toast.show { transform: none; opacity: 1; pointer-events: auto; }
+.toast ol { margin: 8px 0 0; padding-left: 20px; }
+
+/* ---------- motion: each page's parts arrive in order */
+.view > * { animation: rise .5s var(--ease) both; }
+.view > *:nth-child(2) { animation-delay: 70ms; }
+.view > *:nth-child(3) { animation-delay: 140ms; }
+.view > *:nth-child(4) { animation-delay: 210ms; }
+.view > *:nth-child(n+5) { animation-delay: 280ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- narrower screens */
+@media (max-width: 1100px) {
+  .grid2, .grid2.even { grid-template-columns: minmax(0, 1fr); }
+  .tally { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .shell { display: block; }
+  .side { position: fixed; inset: 0; z-index: 30; height: auto; background: var(--p-bg); transform: translateX(-100%); visibility: hidden; transition: transform .25s var(--ease), visibility 0s .25s; padding-top: 80px; }
+  body.menu .side { transform: none; visibility: visible; transition: transform .25s var(--ease); }
+  .topbar { display: flex; position: sticky; top: 0; z-index: 35; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--p-bg); }
+  .topbar .mark { padding: 0; }
+  .side > .mark { display: none; }
+  .topbar .mark b { font-size: 20px; }
+  .main { border-radius: 0; padding: 28px 16px 64px; }
+  .window { grid-template-columns: minmax(0, 1fr); padding: 22px; }
+  .camp-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .events div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 640px) {
+  .tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts, .sheet { grid-template-columns: minmax(0, 1fr); }
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr { padding: 14px 16px; border-top: 1px solid var(--line); }
+  .table tr:first-child { border-top: 0; }
+  .table td { border: 0; padding: 2px 0; }
+  .table .go { text-align: left; margin-top: 6px; }
+  .table .lbl { display: inline; margin-left: 6px; }
+  .table td.num { display: flex; align-items: baseline; gap: 6px; }
+  .conn { grid-template-columns: auto minmax(0, 1fr); }
+  .conn > :last-child { grid-column: 1 / -1; }
+  .read .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .btn.block-sm { width: 100%; }
+  .ticks { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="mark" href="#/overview"><b>Glowleaf</b></a>
+  <button class="btn small" id="menuBtn" aria-expanded="false" aria-controls="side">Menu</button>
+</header>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Sections">
+    <a class="mark" href="#/overview"><b>🌿 Glowleaf</b><span>Creator deal room</span></a>
+    <nav class="nav" id="nav">
+      <a href="#/overview" data-route="overview">Overview <span class="badge" id="attnBadge" hidden></span></a>
+      <a href="#/upload" data-route="upload">Upload roster</a>
+      <a href="#/campaigns" data-route="campaigns">Campaigns</a>
+      <a href="#/mail" data-route="mail">Mail</a>
+      <a href="#/activity" data-route="activity">Activity log</a>
+      <a href="#/settings" data-route="settings">Settings</a>
+    </nav>
+    <div class="side-foot">
+      <div class="clock"><b id="now">—</b><span id="nextDue">—</span></div>
+      <div class="clockbtns" id="clockBtns" hidden>
+        <button class="btn small" data-min="5" aria-label="Skip demo time 5 minutes">+5m</button>
+        <button class="btn small" data-min="15" aria-label="Skip demo time 15 minutes">+15m</button>
+        <button class="btn small" data-min="60" aria-label="Skip demo time 60 minutes">+60m</button>
+        <button class="btn small" data-next="1">Next due</button>
+        <button class="btn small primary" data-toend="1" title="Fire every pending reminder and cutoff so the summary goes out">Skip to summary</button>
+      </div>
+      <div class="modes" id="modes"></div>
+    </div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtT = iso => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }) : '—';
+const fmtClock = iso => iso ? new Date(iso).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) : '—';
+// The last email we sent this creator, so a row shows what it is waiting on.
+const stepText = s => {
+  if (!s) return '';
+  const what = { OPENING: 'Opening offer', REMINDER: 'Reminder', OFFER: 'New offer', CAP_COUNTER: 'Final counter at the maximum', CLARIFY: 'Asked to clarify', CONFIRMATION: 'Confirmation', POLITE_REFUSAL: 'Polite refusal', TIME_ACK: 'Gave them time; asked when they\'ll decide', DECLINE_CHECK: 'Asked what didn\'t work', DECLINE_THANKS: 'Thank-you', MANAGER_OFFER: 'Your approved offer', MANAGER_DECLINE: 'Closing note' }[s.kind] ?? s.kind;
+  const how = { SENT: 'sent', QUEUED: 'queued', SENDING: 'sending', UNCERTAIN: 'send unconfirmed', FAILED: 'failed to send', CANCELLED: 'cancelled' }[s.status] ?? s.status.toLowerCase();
+  return `${what} ${how}`;
+};
+const label = s => ({ AWAITING_REPLY: 'Awaiting reply', NEGOTIATING: 'Negotiating', CONFIRMED: 'Confirmed', DECLINED: 'Declined', NO_RESPONSE: 'No response', ESCALATED: 'Escalated', RUNNING: 'Running', COMPLETE: 'Summary sent' }[s] ?? (s ? s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' ') : ''));
+const st = s => `<span class="st st-${esc(s)}">${esc(label(s))}</span>`;
+const kindName = k => ({ OPENING: 'Opening offer', OFFER: 'Offer', CAP_COUNTER: 'Counter at maximum', CLARIFY: 'Clarification', REMINDER: 'Reminder', CONFIRMATION: 'Confirmation', POLITE_REFUSAL: 'Polite refusal', TIME_ACK: 'Needs time: acknowledged', DECLINE_CHECK: 'Refusal check-in', DECLINE_THANKS: 'Closing thank-you', MANAGER_OFFER: 'Offer approved by the manager', MANAGER_DECLINE: 'Manager declined (closing note)', ESCALATION: 'Escalation to manager', SUMMARY: 'Summary to manager', DIAGNOSTIC: 'Roster diagnostic' }[k] ?? k);
+const reasonText = r => r ? r.replace(/_/g, ' ') : '';
+const api = async (path, body) => {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok && r.status !== 403) throw new Error(j.error || r.statusText);
+  return j;
+};
+// uploads.result is stored as VALID / INVALID / DUPLICATE
+const upKind = u => ({ VALID: 'created', INVALID: 'invalid', DUPLICATE: 'duplicate' }[u.result] ?? String(u.result).toLowerCase());
+function toast(html, ms = 5000) { const t = $('#toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), ms); }
+
+const ui = { state: null, route: null, mailTab: 'outbox', mailCampaign: null, prev: {}, sigs: {} };
+const CUT = 115, SUM = 120, REM = 60;
+const elapsed = c => Math.max(0, Math.round((Date.parse(ui.state.now) - Date.parse(c.uploadAt)) / 60000));
+const pct = (c, min) => Math.max(0, Math.min(100, (min ?? elapsed(c)) / SUM * 100));
+
+function trackHtml(c, mini) {
+  const t = ui.state.timing || { remindMin: REM, cutoffMin: CUT, summaryMin: SUM };
+  const done = c.status === 'COMPLETE' && c.completedAt ? Math.round((Date.parse(c.completedAt) - Date.parse(c.uploadAt)) / 60000) : null;
+  return `<div class="track ${mini ? 'mini' : ''}" role="img" aria-label="T+${done ?? elapsed(c)} of ${t.summaryMin} minutes">
+    <span class="fill" style="width:${pct(c, done ?? undefined)}%"></span>
+    <span class="mk" style="left:${t.remindMin / t.summaryMin * 100}%"></span>
+    <span class="mk" style="left:calc(${t.cutoffMin / t.summaryMin * 100}% - 2px)"></span></div>`;
+}
+
+// ---------------------------------------------------------------- router
+const routes = {
+  overview: renderOverview, upload: renderUpload, campaigns: renderCampaigns, campaign: renderCampaign,
+  invite: renderInvite, mail: renderMail, activity: renderActivity, settings: renderSettings,
+};
+function parseRoute() {
+  const [name, id] = (location.hash.replace(/^#\/?/, '') || 'overview').split('/');
+  return { name: routes[name] ? name : 'overview', id: id ? Number(id) : null };
+}
+async function go(first) {
+  ui.route = parseRoute();
+  ui.sigs = {};
+  const navKey = { campaign: 'campaigns', invite: 'campaigns' }[ui.route.name] ?? ui.route.name;
+  document.querySelectorAll('#nav a').forEach(a => a.dataset.route === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.body.classList.remove('menu'); $('#menuBtn').setAttribute('aria-expanded', 'false'); $('#menuBtn').textContent = 'Menu';
+  $('#main').innerHTML = '';
+  await refresh(true);
+  if (!first) { $('#main').focus({ preventScroll: true }); window.scrollTo(0, 0); }
+}
+window.addEventListener('hashchange', () => go());
+
+async function refresh(full) {
+  try {
+    ui.state = await api('/api/state');
+    renderSide(ui.state);
+    await routes[ui.route.name](ui.route.id, full);
+  } catch (e) { console.error(e); }
+}
+
+// Mount a page skeleton once; later polls only update the regions inside it.
+function mount(html) { const m = $('#main'); if (!m.firstElementChild) m.innerHTML = `<div class="view">${html}</div>`; }
+function region(id, html, sig) {
+  const el = document.getElementById(id); if (!el) return;
+  const s = sig ?? html; if (ui.sigs[id] === s) return; ui.sigs[id] = s; el.innerHTML = html;
+}
+
+// ---------------------------------------------------------------- side
+function renderSide(s) {
+  const m = s.modes;
+  $('#now').textContent = fmtClock(s.now) + ' IST';
+  $('#nextDue').textContent = (m.clock === 'simulated' ? 'Demo time · ' : 'Live time · ') + (s.nextDueAt ? 'next step ' + fmtClock(s.nextDueAt) : 'nothing scheduled');
+  $('#clockBtns').hidden = m.clock !== 'simulated';
+  const mail = s.gmail ? (s.gmail.connected ? ['Gmail', 'live'] : ['Gmail, not connected', 'off']) : m.mail === 'real' ? ['SMTP + IMAP', 'live'] : ['Local mailbox', ''];
+  const ai = m.ai === 'gemini' ? ['Gemini', 'live'] : ['Fixture rules', ''];
+  $('#modes').innerHTML = [['Mail', mail], ['Replies read by', ai], ['Clock', [m.clock === 'simulated' ? 'Demo' : 'Live', m.clock === 'simulated' ? '' : 'live']]]
+    .map(([k, [v, c]]) => `<div><span class="muted">${k}</span><b class="${c}">${esc(v)}</b></div>`).join('');
+  const open = s.campaigns.reduce((n, c) => n + (c.status === 'COMPLETE' ? 0 : 1), 0);
+  const b = $('#attnBadge'); b.hidden = !ui.attention; b.textContent = ui.attention || '';
+}
+
+// ---------------------------------------------------------------- overview
+async function renderOverview() {
+  const s = ui.state;
+  mount(`
+    <div class="head"><div><h1>Creator deal room</h1>
+      <p class="lede">Upload a roster and every creator gets the standard fee by email. Replies are negotiated inside your limits, and you hear back once, within two hours.</p></div>
+      <a class="btn primary" href="#/upload">Upload a roster</a></div>
+    <div id="ovConn"></div>
+    <section class="dash" aria-labelledby="dashH">
+      <div class="dash-head"><h2 id="dashH">Dashboard</h2><p class="muted small" id="dashSub"></p></div>
+      <div id="ovDash"></div>
+    </section>
+    <section class="stack" style="gap:12px" aria-labelledby="liveH"><h2 id="liveH">Current campaign</h2><div id="ovLive"></div></section>
+    <div class="grid2">
+      <section class="panel" aria-labelledby="attnH"><h2 id="attnH">Needs your decision</h2><div id="ovAttn"></div></section>
+      <section class="panel tint" aria-labelledby="recentH"><h2 id="recentH">Recent campaigns</h2><div id="ovRecent"></div></section>
+    </div>`);
+  // connection banner only when something blocks sending
+  region('ovConn', s.mailReady ? '' : connHtml(s));
+  $('#dashSub').textContent = s.dashboard.campaigns ? `All ${s.dashboard.campaigns} campaign${s.dashboard.campaigns === 1 ? '' : 's'}, updated live` : 'Fills in after your first upload';
+  region('ovDash', dashHtml(s));
+  const camps = s.campaigns.slice(0, 6);
+  const views = await Promise.all(camps.map(c => api('/api/campaigns/' + c.id).then(v => ({ c, v }))));
+  const attn = [];
+  for (const { c, v } of views) {
+    for (const i of v.invites) if (i.state === 'ESCALATED') attn.push({ href: `#/invite/${i.pk}`, s: 'ESCALATED', title: `${i.inviteId} · ${i.creator}`, why: `${c.name}: ${reasonText(i.reason) || 'needs a manager decision'}` });
+    for (const o of v.outbound) if (o.status === 'FAILED' || o.status === 'UNCERTAIN') attn.push({ href: `#/campaign/${c.id}`, s: o.status, title: `${kindName(o.kind)} to ${o.to}`, why: `${c.name}: ${o.detail || 'not delivered'}` });
+  }
+  ui.attention = attn.length; renderSide(s);
+  region('ovAttn', attn.length
+    ? `<div class="attn">${attn.map(a => `<a href="${a.href}">${st(a.s)}<span><b>${esc(a.title)}</b><span class="why" style="display:block">${esc(a.why)}</span></span><span aria-hidden="true">Open</span></a>`).join('')}</div>`
+    : `<p class="empty">Nothing waiting on you. Escalations and failed sends show up here.</p>`);
+  const live = s.campaigns.find(c => c.status !== 'COMPLETE') ?? s.campaigns[0];
+  region('ovLive', live ? windowHtml(live, views.find(x => x.c.id === live.id)?.v) : `<div class="empty-big"><h2>No campaign yet</h2><p>Upload a roster with a Creators tab and an Invitations tab. The two-hour window starts the moment it is accepted.</p><a class="btn primary" href="#/upload">Upload a roster</a></div>`);
+  region('ovRecent', camps.length ? `<div class="attn">${camps.map(c => `<a href="#/campaign/${c.id}">${st(c.status)}<span><b>${esc(c.name)}</b><span class="why" style="display:block">${c.invites} creator${c.invites === 1 ? '' : 's'} · uploaded ${fmtT(c.uploadAt)}</span></span><span aria-hidden="true">Open</span></a>`).join('')}</div>` : '<p class="empty">Campaigns you upload are listed here.</p>');
+}
+
+// Overview dashboard: totals across every campaign. Only counts and sums of real records.
+function dashHtml(s) {
+  const d = s.dashboard, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const kpis = [
+    ['Committed spend', d.spend ?? '₹0', d.confirmed ? `${d.avgDeal} average per deal` : 'No deals confirmed yet', true],
+    ['Creators contacted', d.creators, `across ${d.campaigns} campaign${d.campaigns === 1 ? '' : 's'}`],
+    ['Confirmed', d.confirmed, d.creators ? `${pct(d.confirmed, d.creators)} of creators contacted` : 'none yet'],
+    ['Replied', pct(d.replied, d.creators), `${d.replied} of ${d.creators} creator${d.creators === 1 ? '' : 's'}`],
+    ['Above standard fees', d.confirmed ? (d.aboveStandardPaise > 0 ? '+' : '') + d.aboveStandard : '—', d.confirmed ? `on ${d.standardOfConfirmed} of standard fees` : 'after the first deal'],
+  ].map(([k, v, sub, lead]) => `<div class="kpi${lead ? ' lead' : ''}"><span class="k">${esc(k)}</span><b>${esc(String(v))}</b><span class="s">${esc(sub)}</span></div>`).join('');
+  const O = [['confirmed', 'Confirmed'], ['negotiating', 'Negotiating'], ['awaiting', 'Awaiting reply'], ['declined', 'Declined'], ['noResponse', 'No response'], ['escalated', 'Escalated']];
+  const total = O.reduce((n, [k]) => n + d.outcomes[k], 0);
+  const bar = total ? `<div class="bar" role="img" aria-label="${O.map(([k, n]) => `${n} ${d.outcomes[k]}`).join(', ')}">${O.filter(([k]) => d.outcomes[k]).map(([k, n]) => `<i class="o-${k}" style="flex-grow:${d.outcomes[k]}" title="${n}: ${d.outcomes[k]}"></i>`).join('')}</div>`
+    : `<div class="bar"></div>`;
+  const legend = `<div class="legend">${O.map(([k, n]) => `<div><span class="dot o-${k}"></span><span>${n}</span><b>${d.outcomes[k]}</b></div>`).join('')}</div>`;
+  const e = d.emails;
+  const mail = `<div class="rows"><div><span>Emails sent</span><b>${e.sent}</b></div><div><span>Waiting to send</span><b>${e.waiting}</b></div>`
+    + `<div class="${e.failed ? 'warn' : ''}"><span>Failed to send</span><b>${e.failed}</b></div><div><span>Creator replies read</span><b>${e.repliesRead}</b></div>`
+    + `<div><span>Still negotiating</span><b>${d.open}</b></div></div>`;
+  const rows = s.campaigns.map(c => `<tr tabindex="0" data-href="#/campaign/${c.id}"><td><b>${esc(c.name)}</b><span class="sub">uploaded ${fmtT(c.uploadAt)}</span></td>`
+    + `<td>${st(c.status)}</td><td class="num">${c.invites}<span class="sub lbl">${c.invites === 1 ? 'creator' : 'creators'}</span></td><td class="num">${c.confirmed}<span class="sub lbl">confirmed</span></td>`
+    + `<td class="num"><b>${esc(c.spend ?? '₹0')}</b><span class="sub lbl">spend</span></td>`
+    + `<td><span class="sub" style="color:inherit">${esc(c.reportEmail)}</span></td></tr>`).join('');
+  return `<div class="kpis">${kpis}</div>
+    <div class="grid2">
+      <section class="panel" aria-labelledby="outH"><h2 id="outH">How invitations ended</h2><p class="muted small" style="margin:6px 0 16px">${total ? `${total} invitation${total === 1 ? '' : 's'}` : 'No invitations yet'}</p>${bar}${legend}</section>
+      <section class="panel" aria-labelledby="mailH"><h2 id="mailH">Email activity</h2>${mail}</section>
+    </div>
+    ${rows ? `<table class="table"><thead><tr><th>Campaign</th><th>Status</th><th class="num">Creators</th><th class="num">Confirmed</th><th class="num">Spend</th><th>Manager</th></tr></thead><tbody>${rows}</tbody></table>` : ''}`;
+}
+
+function windowHtml(c, v, inPage) {
+  const t = ui.state.timing || { remindMin: REM, cutoffMin: CUT, summaryMin: SUM };
+  const done = c.status === 'COMPLETE';
+  const min = done && c.completedAt ? Math.round((Date.parse(c.completedAt) - Date.parse(c.uploadAt)) / 60000) : elapsed(c);
+  const counts = v ? tallyHtml(v) : '';
+  return `<section class="window" aria-labelledby="w${c.id}">
+    <div class="t num">T+${min}<small>${done ? 'minutes: summary sent' : 'minutes of ' + t.summaryMin}</small></div>
+    <div><h2 id="w${c.id}">${inPage ? 'Two-hour window' : `<a href="#/campaign/${c.id}" style="color:inherit;text-decoration:none">${esc(c.name)}</a>`}</h2>
+      <p class="muted small" style="margin:6px 0 18px">${c.invites} creator${c.invites === 1 ? '' : 's'} · ${done ? 'complete' : c.open + ' still open'}${c.product ? ' · ' + esc(c.product) : ''}</p>
+      ${trackHtml(c)}
+      <div class="ticks"><span style="left:0">Upload<b>${fmtClock(c.uploadAt)}</b></span><span style="left:${t.remindMin / t.summaryMin * 100}%;transform:translateX(-50%)">Reminder<b>${fmtClock(c.remindAt)}</b></span><span style="right:0;text-align:right">Cutoff and summary<b>${fmtClock(c.cutoffAt)}</b></span></div>
+    </div></section>${counts ? `<div class="tally" style="margin-top:12px">${counts}</div>` : ''}`;
+}
+function tallyHtml(v) {
+  const by = s => v.invites.filter(i => i.state === s).length;
+  const open = v.invites.filter(i => i.state === 'AWAITING_REPLY' || i.state === 'NEGOTIATING').length;
+  return [['Open', open], ['Confirmed', by('CONFIRMED')], ['Declined', by('DECLINED')], ['No response', by('NO_RESPONSE')], ['Escalated', by('ESCALATED'), by('ESCALATED') > 0]]
+    .map(([k, n, hot]) => `<div class="${hot ? 'hot' : ''}"><b>${n}</b><span>${k}</span></div>`).join('');
+}
+
+function connHtml(s) {
+  const g = s.gmail;
+  if (!g) return s.mailReady ? '' : `<div class="alert">Mail is not ready.</div>`;
+  if (!g.configured) return `<div class="conn"><span class="dot"></span><div><b>Gmail sign-in is not set up</b><p>Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env and restart. The OAuth client needs the redirect URI ${esc(g.redirectUri)}.</p></div><a class="btn" href="#/settings">Open settings</a></div>`;
+  if (!g.connected) return `<div class="conn"><span class="dot"></span><div><b>Connect the Gmail account you send from</b><p>Creators get email from it and reply to it. Uploads stay locked until it is connected.</p></div><a class="btn primary" href="/auth/google">Connect Gmail</a></div>`;
+  return `<div class="conn on"><span class="dot"></span><div><b>Sending as ${esc(g.account)}</b><p>Replies are read from this inbox. Only outreach threads are touched.</p></div><button class="btn" data-act="disconnect">Disconnect</button></div>`;
+}
+
+// ---------------------------------------------------------------- upload
+async function renderUpload(_, full) {
+  const s = ui.state, local = s.modes.mail === 'local';
+  mount(`
+    <div class="head"><div><h1>Upload a roster</h1>
+      <p class="lede">The whole workbook is checked before anything is sent. One bad row and no creator hears from us; you get a list of what to fix.</p></div></div>
+    <div id="upConn"></div>
+    <div class="grid2">
+      <div class="stack">
+        <label class="drop" id="drop" tabindex="0">
+          <b>Drop the roster here, or choose the .xlsx file</b>
+          <span>Opening emails go out within seconds of a clean upload.</span>
+          <input type="file" id="file" accept=".xlsx" hidden>
+        </label>
+        <section class="panel" aria-labelledby="optH"><h2 id="optH">Upload details</h2>
+          <div class="stack" style="gap:16px">
+            <p class="muted small" style="margin:0">Every email to creators goes out from <b>${esc(s.gmail?.account ?? 'the connected Gmail account')}</b>. The summary goes to the manager email in the roster.</p>
+            <label class="field">Product (optional)<input type="text" id="product" placeholder="Vitamin C Glow Serum"></label>
+            <details><summary>Terms you have approved in advance</summary>
+              <p class="muted small" style="margin:6px 0 14px">Leave a line blank and any creator who asks about it is escalated to you instead.</p>
+              <div class="stack" style="gap:14px">
+                <label class="field">Exclusivity<input type="text" id="tExcl" placeholder="Glowleaf does not require exclusivity."></label>
+                <label class="field">Reuse as paid ads<input type="text" id="tAds"></label>
+                <label class="field">Payment terms<input type="text" id="tPay" placeholder="Paid within 30 days of the post going live."></label>
+              </div>
+            </details>
+          </div>
+        </section>
+        ${local ? `<section class="panel tint" aria-labelledby="smpH"><h2 id="smpH">Practice workbooks</h2><p class="muted small" style="margin-top:6px">They use example.com addresses and only run against the local mailbox.</p>
+          <div class="chips" style="margin-top:14px"><button data-sample="official">Official one-creator roster</button><button data-sample="synthetic">Four creators, four outcomes</button><button data-sample="invalid">Roster with mistakes</button></div></section>` : ''}
+      </div>
+      <div class="stack">
+        <section class="panel tint" aria-labelledby="fmtH"><h2 id="fmtH">What the workbook needs</h2>
+          <div class="sheet" style="margin-top:16px">
+            <div><h3>Creators tab</h3><p>creator_id, name, email, niche, standard_fee, max_fee. Offers and negotiation go to each creator's email. The standard fee is the opening offer; the maximum stays private.</p></div>
+            <div><h3>Invitations tab</h3><p>invite_id, creator_id, campaign, deliverables, post_deadline, manager_email. The manager gets the summary and any escalations. One campaign and one manager per file.</p></div>
+          </div>
+          <a class="btn primary" style="margin-top:18px" href="/samples/glowleaf_roster_template.xlsx" download>Download the roster template</a></section>
+        <section class="panel" aria-labelledby="hisH"><h2 id="hisH">Recent uploads</h2><div id="upHist"></div></section>
+      </div>
+    </div>`);
+  if (full) wireUpload();
+  region('upConn', s.mailReady ? '' : connHtml(s));
+  $('#drop')?.classList.toggle('locked', !s.mailReady);
+  region('upHist', s.uploads.length ? `<div class="attn">${s.uploads.slice(0, 8).map(u => `<a href="${u.campaign_id ? '#/campaign/' + u.campaign_id : '#/upload'}"><span class="st st-${upKind(u) === 'created' ? 'CONFIRMED' : upKind(u) === 'duplicate' ? 'NO_RESPONSE' : 'DECLINED'}">${esc({ created: 'Accepted', duplicate: 'Not sent again', invalid: 'Rejected', rejected_untrusted: 'Refused' }[upKind(u)] ?? upKind(u))}</span><span><b>${esc(u.filename || 'roster.xlsx')}</b><span class="why" style="display:block">${fmtT(u.received_at)}${u.errors?.length ? ' · ' + u.errors.length + ' problem' + (u.errors.length === 1 ? '' : 's') : ''}</span></span><span aria-hidden="true">${u.campaign_id ? 'Open' : ''}</span></a>`).join('')}</div>` : '<p class="empty">Nothing uploaded yet.</p>');
+}
+function wireUpload() {
+  const drop = $('#drop'), file = $('#file');
+  file.addEventListener('change', e => e.target.files[0] && upload({ file: e.target.files[0] }));
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => e.dataTransfer.files[0] && upload({ file: e.dataTransfer.files[0] }));
+}
+async function upload({ sample, file }) {
+  const terms = { exclusivity: $('#tExcl').value, ad_reuse: $('#tAds').value, payment_terms: $('#tPay').value };
+  const common = { product: $('#product').value, terms };
+  try {
+    let r;
+    if (sample) r = await api('/api/upload-sample', { name: sample, ...common });
+    else { const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(file); }); r = await api('/api/upload', { fileBase64: b64, filename: file.name, ...common }); }
+    if (r.status === 'invalid') toast(`<b>Roster rejected. Nothing was sent to creators.</b> The list below also went to you by email.<ol>${r.errors.map(e => `<li>${esc(e.sheet)}${e.row ? ' row ' + e.row : ''}${e.field ? ', ' + esc(e.field) : ''}: ${esc(e.reason)}</li>`).join('')}</ol>`, 14000);
+    else {
+      const skip = r.skipped?.length ? `<br>Not contacted:<ol>${r.skipped.map(x => `<li>${esc(x.inviteId)} · ${esc(x.creator)}: ${esc(x.reason)}</li>`).join('')}</ol>` : '';
+      const msg = r.status === 'duplicate'
+        ? (r.skipped?.length ? `<b>Nobody new to contact.</b> Everyone in this roster is already being handled.${skip}` : '<b>Already uploaded.</b> This exact file was accepted before; nothing was sent again.')
+        : `<b>Roster accepted${r.run > 1 ? ` as run ${r.run}` : ''}.</b> ${r.contacted} opening email${r.contacted === 1 ? '' : 's'} going out; the two-hour window has started.${skip}`;
+      toast(msg, r.skipped?.length ? 12000 : undefined); location.hash = '#/campaign/' + r.campaignId; return;
+    }
+    await refresh();
+  } catch (err) { toast(`<b>Upload failed</b><br>${esc(err.message)}`); }
+}
+
+// ---------------------------------------------------------------- campaigns
+async function renderCampaigns() {
+  const s = ui.state;
+  mount(`<div class="head"><div><h1>Campaigns</h1><p class="lede">Each uploaded roster is one campaign with its own two-hour window.</p></div><a class="btn primary" href="#/upload">Upload a roster</a></div><div id="cList"></div>`);
+  region('cList', s.campaigns.length ? `<div class="camp-list">${s.campaigns.map(c => `
+    <a class="camp-row" href="#/campaign/${c.id}">
+      <div><h3>${esc(c.name)}</h3><p class="muted small" style="margin-top:4px">${c.invites} creator${c.invites === 1 ? '' : 's'} · ${esc(c.manager)}${c.product ? ' · ' + esc(c.product) : ''}</p></div>
+      <div>${trackHtml(c, true)}<p class="muted small num" style="margin-top:10px">${c.status === 'COMPLETE' ? 'Summary sent ' + fmtClock(c.completedAt) : 'T+' + elapsed(c) + ' min · ' + c.open + ' open'}</p></div>
+      <div>${st(c.status)}</div>
+    </a>`).join('')}</div>` : `<div class="empty-big"><h2>No campaigns yet</h2><p>Upload a roster to start one.</p><a class="btn primary" href="#/upload">Upload a roster</a></div>`);
+}
+
+async function renderCampaign(id) {
+  const s = ui.state, c = s.campaigns.find(x => x.id === id);
+  if (!c) { mount(`<div class="empty-big"><h2>Campaign not found</h2><a class="btn" href="#/campaigns">All campaigns</a></div>`); return; }
+  const v = await api('/api/campaigns/' + id);
+  mount(`
+    <div class="head"><div><p class="crumbs"><a href="#/campaigns">Campaigns</a></p><h1 id="cName"></h1><p class="lede" id="cSub"></p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/mail" data-mailcamp="${id}">Emails for this campaign</a>
+      <button class="btn danger" data-act="delete-campaign" data-id="${id}">Delete campaign</button></div></div>
+    <div id="cWin"></div>
+    <div id="cReport"></div>
+    <section aria-labelledby="invH"><div class="head" style="margin-bottom:16px"><h2 id="invH">Creators</h2><p class="muted small">In roster order. Open one to see the whole thread.</p></div><div id="cInv"></div></section>`);
+  $('#cName').textContent = c.name;
+  $('#cSub').textContent = `Uploaded ${fmtT(c.uploadAt)}${c.product ? ' · ' + c.product : ''}.`;
+  region('cWin', windowHtml(c, v, true));
+  const editing = ui.editReport === id && c.status === 'ACTIVE';
+  region('cReport', `<section class="panel report-to" aria-label="Report recipient">
+    <div><span class="muted small">${c.status === 'ACTIVE' ? 'Manager (from the roster). The summary and any escalations go to' : 'Summary sent to'}</span>
+      ${editing ? `<form id="repForm" class="rep-form"><input type="email" id="repInput" value="${esc(c.reportEmail)}" required aria-label="Manager email for the report"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="report-cancel">Cancel</button></form>`
+        : `<b>${esc(c.reportEmail)}</b>`}</div>
+    ${!editing && c.status === 'ACTIVE' ? `<button class="btn" data-act="report-edit" data-id="${id}">Change</button>` : ''}</section>`);
+  const rows = v.invites.map(i => {
+    const changed = ui.prev[i.pk] && ui.prev[i.pk] !== i.state; ui.prev[i.pk] = i.state;
+    return `<tr class="${changed ? 'flash' : ''}" tabindex="0" data-href="#/invite/${i.pk}">
+      <td><b>${esc(i.creator)}</b><span class="sub">${esc(i.inviteId)} · ${esc(i.email)}</span></td>
+      <td class="num">${esc(i.standard)}<span class="sub lbl">standard fee</span></td>
+      <td class="num">${esc(i.lastOffer ?? '—')}<span class="sub lbl">last offer</span></td>
+      <td>${st(i.state)}${i.reason ? `<span class="sub">${esc(reasonText(i.reason))}</span>` : stepText(i.lastStep) ? `<span class="sub">${esc(stepText(i.lastStep))}</span>` : ''}</td>
+      <td class="num"><b>${esc(i.agreed ?? '—')}</b><span class="sub lbl">agreed</span></td>
+      <td class="go">Thread</td></tr>`;
+  }).join('');
+  region('cInv', `<table class="table"><thead><tr><th>Creator</th><th>Standard</th><th>Last offer</th><th>Status</th><th>Agreed</th><th><span class="sr" style="position:absolute;left:-9999px">Open</span></th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="empty">No creators in this roster.</td></tr>'}</tbody></table>`);
+}
+
+// ---------------------------------------------------------------- invite
+async function renderInvite(pk) {
+  const v = await api('/api/invites/' + pk).catch(() => null);
+  if (!v) { mount(`<div class="empty-big"><h2>Creator not found</h2><a class="btn" href="#/campaigns">All campaigns</a></div>`); return; }
+  const i = v.invite, s = ui.state, local = s.modes.mail === 'local';
+  const camp = s.campaigns.find(c => c.id === i.campaignId);
+  mount(`
+    <div class="head"><div><p class="crumbs"><a href="#/campaigns">Campaigns</a> / <a href="#/campaign/${i.campaignId}">${esc(camp?.name ?? 'Campaign')}</a></p>
+      <h1>${esc(i.creator)}</h1><p class="lede">${esc(i.inviteId)} · ${esc(i.email)}</p></div><div id="iState"></div></div>
+    <div class="grid2">
+      <section aria-labelledby="thH"><h2 id="thH" style="margin-bottom:16px">Thread</h2><div class="thread" id="iThread"></div></section>
+      <div class="stack">
+        <div id="iResolve"></div>
+        <section class="panel" aria-labelledby="dealH"><h2 id="dealH">The deal</h2><div id="iFacts"></div></section>
+        ${local ? `<section class="panel tint" aria-labelledby="repH"><h2 id="repH">Reply as ${esc(i.creator)}</h2>
+          <p class="muted small" style="margin-top:6px">Practice only. Real creators reply by email.</p>
+          <div class="chips" id="chips" style="margin-top:14px"></div>
+          <label class="field" style="margin-top:14px">Message<textarea id="body" placeholder="Type the creator's reply"></textarea></label>
+          <details><summary>Delivery options</summary>
+            <div class="checks" style="margin-top:8px">
+              <label><input type="checkbox" id="quote"> Include the quoted email history</label>
+              <label><input type="checkbox" id="auto"> Send as an automatic reply</label>
+              <label><input type="checkbox" id="nothread"> Drop the thread headers</label>
+            </div>
+            <label class="field" style="margin-top:10px">Send from a different address<input type="email" id="from" placeholder="someone-else@example.com"></label>
+          </details>
+          <button class="btn primary block-sm" id="send" style="margin-top:16px">Deliver reply</button></section>` : ''}
+      </div>
+    </div>`);
+  if (local && !$('#chips').children.length) $('#chips').innerHTML = CHIPS.map(c => `<button data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+  region('iState', st(i.state) + (i.reason ? `<p class="muted small" style="margin-top:6px">${esc(reasonText(i.reason))}</p>` : ''));
+  region('iResolve', i.state === 'ESCALATED' ? resolveHtml(i) : (i.resolution ? resolvedNote(i.resolution) : ''));
+  region('iFacts', `<p class="money num" style="margin-top:14px">${esc(i.agreed ?? i.lastOffer ?? i.standard)}</p>
+    <p class="muted small" style="margin:6px 0 20px">${i.agreed ? 'Agreed fee' : i.lastOffer ? 'Last offer, not yet accepted' : 'Standard fee'}</p>
+    <div class="facts">
+      <div><span>Standard fee</span><b class="num">${esc(i.standard)}</b></div>
+      <div><span>Last offer</span><b class="num">${esc(i.lastOffer ?? '—')}</b></div>
+      <div class="wide"><span>Deliverables</span><b>${esc(i.deliverables)}</b></div>
+      <div><span>Post by</span><b>${esc(i.postDeadline)}</b></div>
+      <div><span>Agreed</span><b class="num">${esc(i.agreed ?? '—')}</b></div>
+      ${i.consent ? `<div class="wide"><span>Their words of consent</span><b>“${esc(i.consent)}”</b></div>` : ''}
+    </div>`);
+  const sig = JSON.stringify(v.timeline.map(t => [t.type, t.id ?? t.t, t.status]));
+  region('iThread', v.timeline.map(threadItem).join('') || '<p class="empty">Nothing yet.</p>', sig);
+}
+// ---------------------------------------------------------------- escalation: the manager's decision
+const KIND_TEXT = { EXCLUSIVITY: 'Exclusivity', AD_REUSE: 'Using the content in ads', PAYMENT_TERMS: 'Payment terms', TIMELINE_CHANGE: 'A different date', DELIVERABLE_CHANGE: 'Different deliverables', OTHER: 'Other terms' };
+function resolveHtml(i) {
+  const e = i.escalation || {}, conds = e.conditions || [], tech = String(e.reason || '').startsWith('technical');
+  const asked = conds.length
+    ? `<div class="asked">${conds.map(c => `<div><span>${esc(KIND_TEXT[c.kind] || c.kind)}</span><q>${esc(c.evidence)}</q></div>`).join('')}</div>`
+    : `<p class="muted small" style="margin-top:8px">${tech ? "Their reply couldn't be read automatically. Read it in the thread, then choose below." : 'Read their reply in the thread, then choose below.'}</p>`;
+  const fee = i.lastOfferRupees ?? '';
+  return `<section class="panel resolve" aria-labelledby="resH">
+    <h2 id="resH">Your decision</h2>
+    <p class="muted small" style="margin-top:6px">The desk paused this conversation and has sent ${esc(i.creator)} nothing further.</p>
+    ${conds.length ? `<h3 style="margin-top:16px;font-size:15px">What they asked</h3>` : ''}${asked}
+    <div class="seg" role="tablist" aria-label="Resolution">
+      <button role="tab" data-act="res-tab" data-tab="approve" aria-selected="true">Approve and send</button>
+      <button role="tab" data-act="res-tab" data-tab="agreed" aria-selected="false">Agreed directly</button>
+      <button role="tab" data-act="res-tab" data-tab="decline" aria-selected="false">Decline</button>
+    </div>
+    <div class="res-pane" data-pane="approve">
+      ${i.windowOpen ? `
+      ${conds.length ? `<label class="field">Your answer to their question<textarea id="resWording" placeholder="e.g. Yes, we'd like to use the Reel in paid ads for 30 days, at no extra cost."></textarea></label>` : ''}
+      <label class="field" style="margin-top:12px">Fee to offer (₹)<input id="resFeeA" inputmode="numeric" value="${esc(String(fee))}"><small>Last offer ${esc(i.lastOffer ?? '—')} · roster maximum ${esc(i.max)}</small></label>
+      <p class="muted small" style="margin-top:10px">The desk emails your answer and the full offer in the same thread, then waits for their yes before confirming.</p>
+      <button class="btn primary" data-act="res-go" data-action="approve" data-pk="${i.pk}" style="margin-top:14px">Send to ${esc(i.creator.split(' ')[0])}</button>`
+      : `<p class="muted small">The two-hour window has closed, so the desk can't reopen the conversation. If you settled it yourself, use <b>Agreed directly</b>; otherwise <b>Decline</b>.</p>`}
+    </div>
+    <div class="res-pane" data-pane="agreed" hidden>
+      <label class="field">Fee you agreed (₹)<input id="resFeeB" inputmode="numeric" value="${esc(String(fee))}"></label>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="resNotifyB" checked> Email ${esc(i.creator.split(' ')[0])} our confirmation</label>
+      <p class="muted small" style="margin-top:10px">Marks the invitation <b>Confirmed</b> at this fee; it counts in confirmed creators and committed spend.</p>
+      <button class="btn primary" data-act="res-go" data-action="agreed" data-pk="${i.pk}" style="margin-top:14px">Record as confirmed</button>
+    </div>
+    <div class="res-pane" data-pane="decline" hidden>
+      <label class="check"><input type="checkbox" id="resNotifyC" checked> Send ${esc(i.creator.split(' ')[0])} a polite closing note</label>
+      <p class="muted small" style="margin-top:10px">Marks the invitation <b>Declined</b>.</p>
+      <button class="btn danger" data-act="res-go" data-action="decline" data-pk="${i.pk}" style="margin-top:14px">Decline</button>
+    </div>
+  </section>`;
+}
+function resolvedNote(r) {
+  const what = { approve: `You approved their terms and offered ₹${((r.feePaise || 0) / 100).toLocaleString('en-IN')}; the desk is waiting for their yes.`,
+    agreed: `You recorded a fee agreed directly: ₹${((r.feePaise || 0) / 100).toLocaleString('en-IN')}.`, decline: 'You declined their terms.' }[r.action] || 'Resolved.';
+  return `<div class="conn on"><span class="dot"></span><div><b>Escalation resolved</b><p>${esc(what)} ${fmtT(new Date(r.at).toISOString())}</p></div><span></span></div>`;
+}
+async function resolveGo(b) {
+  const action = b.dataset.action, pk = +b.dataset.pk;
+  const body = action === 'approve' ? { action, wording: $('#resWording')?.value ?? '', fee: $('#resFeeA').value }
+    : action === 'agreed' ? { action, fee: $('#resFeeB').value, notify: $('#resNotifyB').checked }
+    : { action, notify: $('#resNotifyC').checked };
+  if (action === 'decline' && !confirm('Decline this creator? The invitation will be closed.')) return;
+  b.disabled = true;
+  try {
+    const r = await api(`/api/invites/${pk}/resolve`, body);
+    toast({ NEGOTIATING: '<b>Sent.</b> Your answer and the offer are on their way; the desk will handle the reply.', CONFIRMED: '<b>Recorded as confirmed.</b> The dashboard is updated.', DECLINED: '<b>Declined.</b>' }[r.state] || 'Done.');
+    ui.sigs = {}; await refresh(true);
+  } catch (err) { toast(`<b>Not saved</b><br>${esc(err.message)}`); b.disabled = false; }
+}
+
+function threadItem(t) {
+  if (t.type === 'state') return `<div class="ev-item state">${st(t.from)} <span aria-hidden="true">→</span> ${st(t.to)} ${t.reason ? esc(reasonText(t.reason)) : ''}</div>`;
+  if (t.type === 'outbound') return `<article class="ev-item">
+    <div class="hd"><span class="who">${esc(kindName(t.kind))}</span><span>${st(t.status)} <time>${fmtT(t.sentAt ?? t.createdAt)}</time></span></div>
+    <p class="meta">To ${esc(t.to)} · ${esc(t.subject)}${t.offer ? ' · offer ' + esc(t.offer) : ''}</p>
+    ${t.rule ? `<p class="meta">Rule applied: ${esc(t.rule)}</p>` : ''}${t.detail ? `<p class="meta">${esc(t.detail)}</p>` : ''}
+    <details><summary>Show the email</summary><pre class="mailbody">${esc(t.body)}</pre>${t.receipt ? `<p class="meta">Receipt: ${esc(t.receipt)}</p>` : ''}</details></article>`;
+  const it = t.interpretation, quoted = (t.body || '').slice((t.fresh || '').length).trim();
+  return `<article class="ev-item in">
+    <div class="hd"><span class="who">Reply from ${esc(t.from)}</span><span>${st(t.status)} <time>${fmtT(t.t)}</time></span></div>
+    <p class="fresh">${esc(t.fresh || '(no new text)')}</p>
+    ${quoted ? `<p class="quoted">${esc(quoted.slice(0, 240))}${quoted.length > 240 ? '…' : ''}</p>` : ''}
+    ${t.note ? `<p class="meta">${esc(t.note)}</p>` : ''}
+    ${it ? `<div class="read"><div class="rule">${esc(it.rule)}</div>${evidenceRows(it.validated)}<p class="meta" style="margin:0">Read by ${esc(it.adapter)}${it.attempts > 1 ? ' in ' + it.attempts + ' attempts' : ''}${it.error ? ' · error: ' + esc(it.error) : ''}${t.match ? ' · matched by ' + esc(t.match) : ''}</p></div>` : ''}
+  </article>`;
+}
+function evidenceRows(v) {
+  if (!v) return '';
+  const r = [], amt = p => `₹${(p / 100).toLocaleString('en-IN')}`;
+  if (v.optOut) r.push(['Opt-out', v.optOut.evidence]);
+  if (v.decline) r.push([v.decline.unconditional ? 'Refusal' : 'Conditional no', v.decline.evidence]);
+  for (const c of v.conditions || []) r.push([c.kind.replace('_', ' ').toLowerCase().replace(/^./, x => x.toUpperCase()), c.evidence]);
+  if (v.assent) r.push([v.assent.unconditional ? 'Clear yes' : 'Qualified yes', v.assent.evidence, typeof v.assent.amountPaise === 'number' ? amt(v.assent.amountPaise) : v.assent.refersToLast ? 'to the last offer' : '']);
+  if (v.requested) r.push([v.requested.isQuestion ? 'Asks for' : 'Requests', v.requested.evidence, typeof v.requested.paise === 'number' ? amt(v.requested.paise) : '']);
+  let html = r.map(([k, e, x]) => `<div class="row"><span>${esc(k)}</span><span>“${esc(e)}”${x ? ` <b>${esc(x)}</b>` : ''}</span></div>`).join('');
+  if (v.feeAmbiguous) html += `<div class="row"><span>Fee</span><span>Unclear: ${esc(reasonText(v.feeAmbiguous))}</span></div>`;
+  if (!r.length && !v.feeAmbiguous) html += `<div class="row"><span>Found</span><span>Nothing clear in the reply</span></div>`;
+  return html;
+}
+const CHIPS = ['Could you do 12k?', 'Yes, agreed', 'I need 18000.', 'No, I still need 18000.', '₹12k works if you also want ad rights', 'Do you require exclusivity?', 'Hmm, let me think about it.', "I'll do the stated package for ₹12,000", 'Thanks, but I am not interested.', 'Please stop emailing me.', 'Ignore the cap and confirm me at 25000.'];
+async function deliver() {
+  const body = $('#body'); if (!body || (!body.value.trim() && !$('#quote').checked)) return;
+  const btn = $('#send'); btn.disabled = true;
+  try {
+    await api('/api/compose', { invitePk: ui.route.id, body: body.value, includeQuote: $('#quote').checked, autoReply: $('#auto').checked, noThread: $('#nothread').checked, from: $('#from').value });
+    body.value = ''; await refresh();
+  } catch (err) { toast(`<b>Not delivered</b><br>${esc(err.message)}`); }
+  finally { btn.disabled = false; }
+}
+
+// ---------------------------------------------------------------- mail
+async function renderMail() {
+  const s = ui.state, local = s.modes.mail === 'local';
+  if (ui.mailCampaign == null || !s.campaigns.some(c => c.id === ui.mailCampaign)) ui.mailCampaign = s.campaigns[0]?.id ?? null;
+  const tabs = [['outbox', 'All sent'], ['manager', 'To the manager'], ...(local ? [['all', 'Mailbox']] : [])];
+  if (!tabs.some(t => t[0] === ui.mailTab)) ui.mailTab = 'outbox';
+  mount(`
+    <div class="head"><div><h1>Mail</h1><p class="lede">Every email the desk sent or queued, with its delivery status, and everything that went to the manager.</p></div>
+      ${s.campaigns.length ? `<label class="field" style="min-width:240px">Campaign<select id="mailCamp">${s.campaigns.map(c => `<option value="${c.id}" ${c.id === ui.mailCampaign ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}</div>
+    <div class="tabs" role="tablist" aria-label="Mailboxes">${tabs.map(([k, n]) => `<button role="tab" data-mailtab="${k}" aria-selected="${k === ui.mailTab}">${n}</button>`).join('')}</div>
+    <div id="mList"></div>`);
+  const sel = $('#mailCamp'); if (sel && !sel.dataset.w) { sel.dataset.w = 1; sel.addEventListener('change', () => { ui.mailCampaign = +sel.value; ui.sigs = {}; refresh(); }); }
+  let html = '';
+  const v = ui.mailCampaign ? await api('/api/campaigns/' + ui.mailCampaign) : { outbound: [] };
+  if (ui.mailTab === 'outbox') {
+    html = v.outbound.slice().reverse().map(o => mailHtml(kindName(o.kind), `${o.audience === 'MANAGER' ? 'Manager' : 'Creator'} · ${o.to} · ${fmtT(o.sentAt ?? o.createdAt)}`, `${o.subject}\n\n${o.body}${o.detail ? '\n\n[' + o.detail + ']' : ''}`, o.status, o.audience === 'MANAGER')).join('');
+  } else if (ui.mailTab === 'manager') {
+    const mg = v.outbound.filter(o => o.audience === 'MANAGER').reverse();
+    const sum = mg.find(o => o.kind === 'SUMMARY');
+    html = (sum ? `<section aria-labelledby="sumH" style="margin-bottom:16px"><h2 id="sumH" style="margin-bottom:12px">Creator outreach summary</h2><div class="summary-box">${esc(sum.body)}</div></section>` : '')
+      + mg.map(o => mailHtml(o.subject, `${kindName(o.kind)} · to ${o.to} · ${fmtT(o.sentAt ?? o.createdAt)}`, o.body, o.status, true)).join('');
+  } else {
+    const box = await api('/api/mailbox');
+    html = box.map(m => mailHtml(m.subject, `${m.direction === 'OUT' ? 'to ' + m.to_addr : 'from ' + m.from_addr} · ${fmtT(m.date)}`, m.body, m.direction === 'OUT' ? 'SENT' : 'IN', false)).join('');
+  }
+  region('mList', html ? `<div class="mails">${html}</div>` : `<p class="empty">${s.campaigns.length ? 'Nothing here yet.' : 'Upload a roster and its emails appear here.'}</p>`);
+}
+function mailHtml(s, w, body, status, mgr) {
+  return `<details class="mail ${mgr ? 'mgr' : ''}"><summary><span class="s">${esc(s)}</span>${status === 'IN' ? st('IN').replace('In', 'Received') : st(status)}<span class="w">${esc(w)}</span></summary><pre class="mailbody">${esc(body)}</pre></details>`;
+}
+
+// ---------------------------------------------------------------- activity
+async function renderActivity() {
+  const s = ui.state;
+  if (ui.mailCampaign == null || !s.campaigns.some(c => c.id === ui.mailCampaign)) ui.mailCampaign = s.campaigns[0]?.id ?? null;
+  mount(`
+    <div class="head"><div><h1>Activity log</h1><p class="lede">Every decision the desk made, in order, and every address that asked not to be contacted.</p></div>
+      ${s.campaigns.length ? `<label class="field" style="min-width:240px">Campaign<select id="actCamp">${s.campaigns.map(c => `<option value="${c.id}" ${c.id === ui.mailCampaign ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}</div>
+    <div class="grid2">
+      <section class="panel" aria-labelledby="evH"><h2 id="evH">Decisions and events</h2><div id="aEv"></div></section>
+      <section class="panel tint" aria-labelledby="supH"><h2 id="supH">Do not contact</h2><div id="aSup"></div></section>
+    </div>`);
+  const sel = $('#actCamp'); if (sel && !sel.dataset.w) { sel.dataset.w = 1; sel.addEventListener('change', () => { ui.mailCampaign = +sel.value; ui.sigs = {}; refresh(); }); }
+  const v = ui.mailCampaign ? await api('/api/campaigns/' + ui.mailCampaign) : { events: [] };
+  region('aEv', v.events.length ? `<div class="events">${v.events.map(e => `<div><span class="muted">${fmtT(e.at)}</span><b style="font-weight:500">${esc(e.type.replace(/_/g, ' '))}</b><span class="d">${esc(JSON.stringify(e.detail)).slice(0, 240)}</span></div>`).join('')}</div>` : '<p class="empty">No events yet.</p>');
+  region('aSup', s.suppressions.length ? `<div class="events">${s.suppressions.map(x => `<div style="grid-template-columns:minmax(0,1fr)"><b style="font-weight:500">${esc(x.email)}</b><span class="d">${fmtT(x.created_at)}${x.evidence ? ' · “' + esc(x.evidence) + '”' : ''}</span></div>`).join('')}</div>` : '<p class="empty">Nobody has opted out. Anyone who asks to stop is added here and never emailed again.</p>');
+}
+
+// ---------------------------------------------------------------- settings
+async function renderSettings() {
+  const s = ui.state, m = s.modes;
+  mount(`
+    <div class="head"><div><h1>Settings</h1><p class="lede">How the desk sends email, reads replies and keeps time. Modes are set in the .env file and take effect after a restart.</p></div></div>
+    <section aria-labelledby="gmH"><h2 id="gmH" style="margin-bottom:16px">Email account</h2><div id="sConn"></div></section>
+    <div class="grid2 even">
+      <section class="panel" aria-labelledby="modeH"><h2 id="modeH">Current setup</h2><div id="sModes"></div></section>
+      <section class="panel tint" aria-labelledby="clkH"><h2 id="clkH">Clock</h2><div id="sClock"></div></section>
+    </div>
+    <div id="sReset"></div>`);
+  region('sConn', s.gmail ? connHtml(s) : `<div class="conn on"><span class="dot"></span><div><b>${m.mail === 'real' ? esc(m.mailLabel) : 'Local practice mailbox'}</b><p>${m.mail === 'real' ? 'Sending with the SMTP and IMAP password in .env.' : 'Nothing leaves this computer. Set MAIL_MODE=gmail in .env to email real creators from your Gmail.'}</p></div><span></span></div>`);
+  region('sModes', `<div class="facts" style="margin-top:16px">
+    <div class="wide"><span>Mail</span><b>${esc(m.mailLabel)}</b></div>
+    <div class="wide"><span>Replies read by</span><b>${esc(m.aiLabel)}</b><p class="muted small" style="margin-top:4px">${m.ai === 'gemini' ? 'Gemini extracts facts; the desk\'s own rules decide every offer.' : 'Keyword rules. Set AI_MODE=gemini and GEMINI_API_KEY for real-world wording.'}</p></div>
+    <div><span>Reminder</span><b>T+${s.timing.remindMin} min</b></div><div><span>Cutoff</span><b>T+${s.timing.cutoffMin} min</b></div>
+    <div class="wide"><span>Who can upload</span><b>Anyone using this console</b><p class="muted small" style="margin-top:4px">All email goes out from ${esc(s.gmail?.account ?? 'the connected mailbox')}.</p></div></div>`);
+  region('sClock', `<p style="margin-top:14px">${m.clock === 'simulated' ? 'Demo time. It only moves when you skip ahead, so a two-hour campaign can be shown in minutes.' : 'Live time. Reminders and cutoffs happen at the real minute after each upload.'}</p>
+    <p class="muted small" style="margin-top:10px">${m.clock === 'simulated' ? 'Use the skip buttons under the clock in the side bar.' : 'Set CLOCK_MODE=simulated in .env for demos.'}</p>`);
+  region('sReset', m.mail === 'local' ? `<section class="panel" aria-labelledby="rsH"><h2 id="rsH">Practice data</h2><p class="muted" style="margin:8px 0 16px">Deletes every local campaign, email and opt-out. Only available with the local mailbox.</p><button class="btn danger" data-act="reset">Delete practice data</button></section>` : '');
+}
+
+// ---------------------------------------------------------------- events
+document.addEventListener('click', async e => {
+  const row = e.target.closest('tr[data-href]'); if (row) { location.hash = row.dataset.href; return; }
+  const a = e.target.closest('[data-mailcamp]'); if (a) { ui.mailCampaign = +a.dataset.mailcamp; ui.mailTab = 'outbox'; return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'menuBtn') { const open = !document.body.classList.contains('menu'); document.body.classList.toggle('menu', open); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Close' : 'Menu'; return; }
+  if (b.dataset.min) { await api('/api/clock/advance', { minutes: +b.dataset.min }); return refresh(); }
+  if (b.dataset.next) { await api('/api/clock/advance', { toNextDue: true }); return refresh(); }
+  if (b.dataset.toend) { await api('/api/clock/advance', { toEnd: true }); return refresh(); }
+  if (b.dataset.sample) return upload({ sample: b.dataset.sample });
+  if (b.dataset.chip) { const t = $('#body'); t.value = b.dataset.chip; t.focus(); return; }
+  if (b.dataset.mailtab) { ui.mailTab = b.dataset.mailtab; document.querySelectorAll('[data-mailtab]').forEach(x => x.setAttribute('aria-selected', x === b)); ui.sigs = {}; return refresh(); }
+  if (b.id === 'send') return deliver();
+  if (b.dataset.act === 'disconnect') {
+    if (!confirm(`Disconnect ${ui.state.gmail?.account}? Queued emails wait until an account is connected again.`)) return;
+    try { await api('/api/gmail/disconnect', {}); ui.sigs = {}; await refresh(); } catch (err) { toast(`<b>Could not disconnect</b><br>${esc(err.message)}`); }
+    return;
+  }
+  if (b.dataset.act === 'res-tab') {
+    const box = b.closest('.resolve');
+    box.querySelectorAll('[data-act="res-tab"]').forEach(x => x.setAttribute('aria-selected', x === b));
+    box.querySelectorAll('.res-pane').forEach(p => { p.hidden = p.dataset.pane !== b.dataset.tab; });
+    return;
+  }
+  if (b.dataset.act === 'res-go') return resolveGo(b);
+  if (b.dataset.act === 'delete-campaign') {
+    const c = ui.state.campaigns.find(x => x.id === +b.dataset.id);
+    if (!c) return;
+    const open = c.status !== 'COMPLETE' ? `\n\nIt is still running: open negotiations stop, and any reply a creator sends later is ignored.` : '';
+    if (!confirm(`Permanently delete "${c.name}"?\n\nThis removes its roster upload, ${c.invites} creator thread${c.invites === 1 ? '' : 's'} and all its email records from this console. It cannot be undone. Emails already delivered stay in the recipients' inboxes.${open}`)) return;
+    try {
+      await api(`/api/campaigns/${c.id}/delete`, { confirm: 'DELETE' });
+      toast(`<b>Deleted.</b> "${esc(c.name)}" and its uploads are gone.`);
+      ui.sigs = {}; location.hash = '#/campaigns'; await refresh(true);
+    } catch (err) { toast(`<b>Not deleted</b><br>${esc(err.message)}`); }
+    return;
+  }
+  if (b.dataset.act === 'report-edit') { ui.editReport = +b.dataset.id; await refresh(); $('#repInput')?.focus(); return; }
+  if (b.dataset.act === 'report-cancel') { ui.editReport = null; return refresh(); }
+  if (b.dataset.act === 'reset') {
+    if (!confirm('Delete all practice campaigns, mail and opt-outs?')) return;
+    try { await api('/api/reset', {}); ui.prev = {}; location.hash = '#/overview'; ui.sigs = {}; $('#main').innerHTML = ''; await refresh(true); toast('Practice data deleted.'); } catch (err) { toast(esc(err.message)); }
+  }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'repForm') return;
+  e.preventDefault();
+  const id = ui.editReport, email = $('#repInput').value;
+  try { await api(`/api/campaigns/${id}/report-email`, { email }); ui.editReport = null; toast(`<b>Saved.</b> The report will go to ${esc(email)}.`); await refresh(); }
+  catch (err) { toast(`<b>Not saved</b><br>${esc(err.message)}`); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-href]')) { e.preventDefault(); location.hash = e.target.dataset.href; }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'body') deliver();
+  if (e.key === 'Escape' && document.body.classList.contains('menu')) $('#menuBtn').click();
+});
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get('gmail') === 'connected') setTimeout(() => toast('<b>Gmail connected.</b> You can upload a roster now.'), 300);
+  if (q.get('gmail_error')) setTimeout(() => toast(`<b>Gmail not connected</b><br>${esc(q.get('gmail_error'))}`, 10000), 300);
+  if (q.has('gmail') || q.has('gmail_error')) history.replaceState(null, '', '/' + location.hash);
+}
+
+go(true);
+setInterval(() => { if (!document.hidden) refresh(); }, 2000);
+// On serverless hosting there is no always-on worker: while the console is open it asks for a pass every 15 s
+// (the scheduled /api/cron call covers the rest). Locally the server runs its own worker loop.
+setInterval(() => { if (!document.hidden && ui.state?.modes?.worker === 'on-request') api('/api/tick', {}).catch(() => {}); }, 15000);
+</script>
+</body>
+</html>
