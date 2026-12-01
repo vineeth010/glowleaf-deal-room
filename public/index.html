@@ -71,6 +71,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .clock b { display: block; font: 500 28px/1 var(--font-display); letter-spacing: -0.03em; }
 .clock span { font-size: 14px; color: var(--p-muted); }
 .clockbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.clockbtns[hidden] { display: none; } /* demo-clock buttons only exist on the simulated clock */
 .clockbtns button { padding: 6px 10px; font-size: 14px; min-height: 36px; }
 .modes { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .modes div { display: flex; justify-content: space-between; gap: 8px; }
