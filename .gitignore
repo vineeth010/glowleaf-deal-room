@@ -8,3 +8,5 @@ data/
 *.db-shm
 *.db-wal
 demo/
+.vercel
+.env*
