@@ -6,7 +6,7 @@ the brand manager **one** `Creator outreach summary` once every invitation is ac
 
 Built for the Mesa Term 2 AI mid-term (Glowleaf Skincare brief).
 
-**Live app:** _added after deploy_ · no login, opens straight to the console.
+**Live app:** https://glowleaf-deal-room.vercel.app · no login, opens straight to the console.
 
 ## How to use it (2 minutes)
 
